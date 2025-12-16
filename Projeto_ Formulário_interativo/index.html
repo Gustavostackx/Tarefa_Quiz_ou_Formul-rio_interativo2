@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz com Validação</title>
+
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #0f1724, #020617);
+      color: #e5e7eb;
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      width: 100%;
+      max-width: 700px;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 25px rgba(122, 0, 255, 0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #c084ff;
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 14px;
+      color: #cbd5f5;
+      margin-bottom: 30px;
+    }
+
+    .group {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #fff;
+    }
+
+    .question-row,
+    .checkbox-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .error {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #ff7b7b;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      background: linear-gradient(90deg, #7a00ff, #a855f7);
+      color: white;
+    }
+
+    button[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 25px;
+      padding: 15px;
+      border-radius: 10px;
+      background: rgba(122, 0, 255, 0.15);
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .followup {
+      margin-top: 12px;
+      padding-left: 10px;
+      border-left: 3px solid rgba(122, 0, 255, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>Quiz: Conhecimentos Básicos</h1>
+    <p class="hint">Preencha o formulário. Erros aparecem imediatamente.</p>
+
+    <form id="quizForm" novalidate>
+
+      <section class="group">
+        <label for="name">Nome completo</label>
+        <input id="name" type="text" />
+        <div id="nameError" class="error"></div>
+      </section>
+
+      <section class="group">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" />
+        <div id="emailError" class="error"></div>
+      </section>
+
+      <section class="group">
+        <label>Qual é a capital do Brasil?</label>
+        <div class="question-row">
+          <label><input type="radio" name="capital" value="rio"> Rio de Janeiro</label>
+          <label><input type="radio" name="capital" value="brasilia"> Brasília</label>
+          <label><input type="radio" name="capital" value="sao"> São Paulo</label>
+        </div>
+        <div id="capitalError" class="error"></div>
+      </section>
+
+      <section class="group">
+        <label>Quais são linguagens de programação?</label>
+        <div class="checkbox-row">
+          <label><input type="checkbox" name="langs" value="python"> Python</label>
+          <label><input type="checkbox" name="langs" value="html"> HTML</label>
+          <label><input type="checkbox" name="langs" value="css"> CSS</label>
+          <label><input type="checkbox" name="langs" value="javascript"> JavaScript</label>
+        </div>
+        <div id="langsError" class="error"></div>
+      </section>
+
+      <section class="group">
+        <label>Você já programou antes?</label>
+        <div class="question-row">
+          <label><input type="radio" name="hasProg" value="yes"> Sim</label>
+          <label><input type="radio" name="hasProg" value="no"> Não</label>
+        </div>
+        <div id="hasProgError" class="error"></div>
+
+        <div id="followUp" class="followup" style="display:none;">
+          <label for="years">Tempo de experiência (anos)</label>
+          <input id="years" type="text" />
+          <div id="yearsError" class="error"></div>
+        </div>
+      </section>
+
+      <div class="controls">
+        <button id="submitBtn" type="submit">Enviar</button>
+        <button id="resetBtn" type="button">Limpar</button>
+      </div>
+
+      <div id="result" class="result" style="display:none;"></div>
+    </form>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const form = document.getElementById('quizForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const resultBox = document.getElementById('result');
+
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const yearsInput = document.getElementById('years');
+      const followUp = document.getElementById('followUp');
+
+      const nameError = document.getElementById('nameError');
+      const emailError = document.getElementById('emailError');
+      const capitalError = document.getElementById('capitalError');
+      const langsError = document.getElementById('langsError');
+      const hasProgError = document.getElementById('hasProgError');
+      const yearsError = document.getElementById('yearsError');
+
+      function isEmailValid(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      function showError(el, msg) { el.textContent = msg; }
+      function clearError(el) { el.textContent = ''; }
+
+      form.addEventListener('change', (e) => {
+        if (e.target.name === 'hasProg') {
+          followUp.style.display = e.target.value === 'yes' ? 'block' : 'none';
+          yearsInput.value = '';
+          clearError(yearsError);
+        }
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        let valid = true;
+        let score = 0;
+
+        if (nameInput.value.trim().length < 3) {
+          showError(nameError, 'Informe um nome válido.');
+          valid = false;
+        } else clearError(nameError);
+
+        if (!isEmailValid(emailInput.value.trim())) {
+          showError(emailError, 'Informe um e-mail válido.');
+          valid = false;
+        } else clearError(emailError);
+
+        const capital = form.elements['capital'].value;
+        if (!capital) {
+          showError(capitalError, 'Selecione uma opção.');
+          valid = false;
+        } else {
+          clearError(capitalError);
+          if (capital === 'brasilia') score++;
+        }
+
+        const langs = Array.from(form.querySelectorAll('input[name="langs"]:checked'));
+        if (langs.length === 0) {
+          showError(langsError, 'Selecione ao menos uma opção.');
+          valid = false;
+        } else {
+          clearError(langsError);
+          langs.forEach(l => {
+            if (l.value === 'python' || l.value === 'javascript') score++;
+          });
+        }
+
+        const hasProg = form.elements['hasProg'].value;
+        if (!hasProg) {
+          showError(hasProgError, 'Responda esta pergunta.');
+          valid = false;
+        } else {
+          clearError(hasProgError);
+          if (hasProg === 'yes') {
+            if (!/^\d+(\.\d+)?$/.test(yearsInput.value)) {
+              showError(yearsError, 'Informe um número válido.');
+              valid = false;
+            } else if (Number(yearsInput.value) >= 1) {
+              score++;
+              clearError(yearsError);
+            }
+          }
+        }
+
+        if (!valid) return;
+
+        resultBox.textContent = `Resultado: ${score} ponto(s).`;
+        resultBox.style.display = 'block';
+        submitBtn.disabled = true;
+      });
+
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        resultBox.style.display = 'none';
+        submitBtn.disabled = false;
+        followUp.style.display = 'none';
+        [nameError,emailError,capitalError,langsError,hasProgError,yearsError].forEach(e => e.textContent = '');
+      });
+
+    });
+  </script>
+</body>
+</html>
